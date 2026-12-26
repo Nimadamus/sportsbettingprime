@@ -13,8 +13,7 @@ Checks, per the workflow's own description of what has gone wrong on this site:
                                      lose", "risk-free" stated as a promise (a
                                      sentence that disclaims them is fine)
   4. misuse of "verified"           - "verified record/picks/results/handicapper"
-                                     stated without TrustMyRecord, the only place
-                                     such verification exists
+                                     stated without a negation beside it
   5. noindex directives             - a robots meta carrying noindex
   6. broken internal links          - href/src to a site path that is not in the repo
   7. fact-manifest integrity        - every facts/*.json parses, names its article,
@@ -101,13 +100,10 @@ def check_page(path, html):
         if not negated(text, m.start()):
             problems.append("guaranteed-win language: ...%s..." % snippet(text, m.start(), m.end()))
 
-    # 4. "verified" claims that are not TrustMyRecord's.
+    # 4. "verified" claims with nothing behind them.
     pat = r"\bverified (record|records|results|picks|handicapper|handicappers|track record)\b"
-    # Every page's nav carries "Find Verified Handicappers" pointing at
-    # trustmyrecord.com; the claim is supported when the page links there.
-    backed = "trustmyrecord" in html.lower().replace(" ", "")
     for m in re.finditer(pat, text, re.I):
-        if not backed and not negated(text, m.start()):
+        if not negated(text, m.start()):
             problems.append("unsupported 'verified' claim: ...%s..." % snippet(text, m.start(), m.end()))
 
     # 8. capability overclaims stated as fact.
