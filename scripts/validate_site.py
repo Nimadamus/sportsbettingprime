@@ -14,7 +14,8 @@ Checks, per the workflow's own description of what has gone wrong on this site:
                                      sentence that disclaims them is fine)
   4. misuse of "verified"           - "verified record/picks/results/handicapper"
                                      stated without a negation beside it
-  5. noindex directives             - a robots meta carrying noindex
+  5. noindex directives             - a robots meta carrying noindex, except on a page
+                                     marked RETIRED (withdrawn on purpose)
   6. broken internal links          - href/src to a site path that is not in the repo
   7. fact-manifest integrity        - every facts/*.json parses, names its article,
                                      and that article exists
@@ -82,7 +83,7 @@ def check_page(path, html):
 
     # 5. noindex: only a real robots directive, never prose about noindex.
     for m in re.finditer(r"<meta[^>]+name=[\"']robots[\"'][^>]*>", html, re.I):
-        if re.search(r"noindex", m.group(0), re.I):
+        if re.search(r"noindex", m.group(0), re.I) and "<!--RETIRED-->" not in html:
             problems.append("noindex directive: %s" % m.group(0)[:100])
 
     # 1. fabricated-stat fingerprints: a percentage or per-game rate quoted with
